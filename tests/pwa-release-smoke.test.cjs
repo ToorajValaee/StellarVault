@@ -17,7 +17,7 @@ test('startup script files exist and Blazor starts last', () => {
 });
 test('published service worker caches before activation', () => {
   const worker = fs.readFileSync(path.join(root, 'service-worker.published.js'), 'utf8');
-  assert.ok(worker.includes('await cache.addAll(assetsRequests)'));
+  assert.ok(worker.includes('await cache.addAll(batch)'));
   assert.doesNotMatch(worker, /await self\.skipWaiting\(|await self\.clients\.claim\(/);
 });
 

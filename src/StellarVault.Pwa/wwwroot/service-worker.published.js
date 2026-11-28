@@ -25,7 +25,16 @@ async function onInstall() {
     const existed = (await caches.keys()).includes(cacheName);
     const cache = await caches.open(cacheName);
     try {
-        await cache.addAll(assetsRequests);
+        // Bound cold-start concurrency: hundreds of simultaneous HTTP/2
+        // requests can reset large runtime/SDK downloads on mobile links.
+        // Retry only integrity-checked public assets, never API or ledger calls.
+        for (let offset = 0; offset < assetsRequests.length; offset += 6) {
+            const batch = assetsRequests.slice(offset, offset + 6);
+            for (let attempt = 0; ; attempt++) {
+                try { await cache.addAll(batch); break; }
+                catch (error) { if (attempt >= 2) throw error; }
+            }
+        }
         // No skipWaiting: an unlocked tab must keep its original code and signer.
         // The browser activates the new release only after all older tabs close.
     } catch (error) {

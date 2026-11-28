@@ -1124,3 +1124,6 @@ html[lang="fa"] .hero-audio-hint { font-family: 'Dana', 'Vazirmatn', sans-serif;
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Product screenshots and content must remain visible if optional effects fail. */
+.reveal, .reveal.is-visible { opacity: 1; transform: none; }

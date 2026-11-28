@@ -1,6 +1,6 @@
 (async () => {
     const timeout = task => new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Application bundle verification timed out.')), 45000);
+        const timer = setTimeout(() => reject(new Error('Application bundle verification timed out.')), 180000);
         Promise.resolve(task).then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
     });
     try {
