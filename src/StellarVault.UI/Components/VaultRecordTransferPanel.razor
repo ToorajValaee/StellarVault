@@ -383,7 +383,7 @@ else if (Mode == "export" && SelectedRecordId is not null)
                                    Microsoft.JSInterop.JSException or
                                    System.Security.Cryptography.CryptographicException)
         {
-            _message = "Encrypted backup export failed: " + ex.Message;
+            _message = "Encrypted backup export failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -483,7 +483,7 @@ else if (Mode == "export" && SelectedRecordId is not null)
                                    IOException or OperationCanceledException or
                                    Microsoft.JSInterop.JSException)
         {
-            _message = "Record export blocked or canceled: " + ex.Message;
+            _message = "Record export blocked or canceled: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -546,7 +546,7 @@ else if (Mode == "export" && SelectedRecordId is not null)
                                    InvalidOperationException or System.Text.DecoderFallbackException or
                                    IOException or OperationCanceledException)
         {
-            _message = "Record import rejected: " + ex.Message;
+            _message = "Record import rejected: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -590,7 +590,7 @@ else if (Mode == "export" && SelectedRecordId is not null)
                                    InvalidDataException or UnauthorizedAccessException or
                                    IOException or OperationCanceledException)
         {
-            _message = "Import interrupted; some encrypted drafts may have been staged. Refresh drafts before retrying to avoid duplicates. " + ex.Message;
+            _message = "Import interrupted; some encrypted drafts may have been staged. Refresh drafts before retrying to avoid duplicates. " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }

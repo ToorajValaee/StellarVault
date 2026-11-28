@@ -4,6 +4,7 @@
 @inject IStellarSecretKeyLedger SecretLedger
 @inject VaultSessionManager Sessions
 @inject NavigationManager Nav
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <AdaptiveShell PlatformName="WEB PWA" Subtitle="SET UP YOUR VAULT">
 @if (ActiveMode == VaultWorkspaceMode.ConflictingSessions)
@@ -110,6 +111,7 @@ else
             @if (!string.IsNullOrEmpty(_error))
             {
                 <div class="terminal-alert warning" role="alert"><strong>SETUP STATUS</strong><span>@_error</span></div>
+                <VaultSupportLink Reference="SV-SETUP-001" />
             }
         </div>
     </section>
@@ -227,12 +229,25 @@ else
             // Never blindly retry after ambiguous submission. The connected
             // ledger store verifies registry state on initialization.
             if (!await Ledger.HasRegistryAsync())
+            {
+                var recovery = await JS.InvokeAsync<SetupRecoveryStatus>(
+                    "stellarVaultTransactionRecovery.inspectSession", "hd");
+                if (!recovery.Consent || recovery.PendingHash is not null)
+                {
+                    _confirmed = false;
+                    _error = recovery.PendingHash is not null
+                        ? "An earlier transaction needs verification. Open Transaction recovery above and inspect it before continuing. No setup transaction was sent by this action. Reference: SV-SETUP-001."
+                        : "Open Transaction recovery above and allow encrypted recovery metadata before setup. Then review the setup cost again. No setup transaction was sent. Reference: SV-SETUP-001.";
+                    return;
+                }
                 await Ledger.InitializeRegistryAsync();
+            }
             _ready = await Ledger.HasRegistryAsync();
             if (!_ready) throw new InvalidOperationException("Registry not visible after transaction.");
             // Keep success visible; the user continues to /vault without re-unlocking.
         }
-        catch (Exception ex) { _error = "Registry initialization failed: " + ex.Message; }
+        catch (Exception) { _confirmed = false; _error = "We could not verify vault setup. A transaction may already have been submitted. Do not initialize again yet. Refresh the ledger check and inspect Transaction recovery above. Reference: SV-SETUP-001."; }
         finally { _busy = false; }
     }
+    private sealed record SetupRecoveryStatus(bool Consent, string? PendingHash);
 }

@@ -588,7 +588,7 @@
         }
         catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
         {
-            _message = "Device unlock could not be enabled. Your vault passphrase still works. " + ex.Message;
+            _message = "Device unlock could not be enabled. Your vault passphrase still works. " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -686,7 +686,7 @@
             _ledgerRegistryReady = true;
             _ledgerMessage = "Ledger registry initialized. You can now publish encrypted records.";
         }
-        catch (Exception ex) { _ledgerMessage = "Ledger initialization failed: " + ex.Message; }
+        catch (Exception ex) { _ledgerMessage = "Ledger initialization failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 
@@ -706,11 +706,11 @@
             {
                 _ledgerItems = null;
                 _ledgerMessage = "Stellar transaction confirmed: " + hash +
-                    ". The subsequent refresh failed: " + ex.Message +
+                    ". The subsequent refresh failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex) +
                     ". Do not publish again before checking the ledger.";
             }
         }
-        catch (Exception ex) { _ledgerMessage = "Ledger publishing failed: " + ex.Message; }
+        catch (Exception ex) { _ledgerMessage = "Ledger publishing failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 
@@ -722,7 +722,7 @@
             _ledgerItems = await LedgerWorkspace.ListAsync();
             _ledgerMessage = "Ledger records loaded from Horizon.";
         }
-        catch (Exception ex) { _ledgerMessage = "Ledger read failed: " + ex.Message; }
+        catch (Exception ex) { _ledgerMessage = "Ledger read failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 
@@ -943,11 +943,11 @@
             catch (Exception ex)
             {
                 StorageMode.Reset();
-                _ledgerMessage = "On-chain connection failed: " + ex.Message;
+                _ledgerMessage = "On-chain connection failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
                 if (!_enableLocalStorage)
                 {
                     await LedgerRecords.DisconnectAsync();
-                    throw new InvalidOperationException("On-chain-only access requires a working Stellar connection: " + ex.Message, ex);
+                    throw new InvalidOperationException("On-chain-only access requires a working Stellar connection: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex), ex);
                 }
             }
             try
@@ -1008,7 +1008,7 @@
         {
             Logger.LogError("Vault unexpected error at stage {Stage}: {ExceptionType}; HResult {Code}", _accessStage, ex.GetType().FullName, ex.HResult);
             _message = _accessStage == "connecting to Stellar ledger"
-                ? "Unable to connect to the Stellar account on the selected network. Verify that the derived root account exists and is funded, that the network is correct, and that Horizon is reachable. Details: " + ex.Message
+                ? "Unable to connect to the Stellar account on the selected network. Verify that the derived root account exists and is funded, that the network is correct, and that Horizon is reachable. Details: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex)
                 : $"Vault access failed during {_accessStage} ({ex.GetType().Name}). Check browser console for details.";
         }
         finally

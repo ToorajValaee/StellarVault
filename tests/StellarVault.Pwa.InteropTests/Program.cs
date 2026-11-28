@@ -3,6 +3,15 @@ using Microsoft.JSInterop;
 using StellarVault.Pwa.Services;
 using VaultEngine.Stellar.Services;
 
+foreach (var error in new Exception[] { new JSException("synthetic-secret\nprivate stack"),
+    new InvalidOperationException("synthetic-secret"),
+    new System.Security.Cryptography.CryptographicException("synthetic-secret") })
+{
+    var message = StellarVault.UI.Services.VaultUserErrors.Describe(error);
+    if (message.Contains("synthetic-secret") || message.Contains("private stack") ||
+        !message.Contains("Reference: SV-")) throw new Exception("Public errors must expose a safe reference, never raw exception data.");
+}
+
 var js = new WireRuntime();
 await using var ledger = new BrowserSecretKeyLedger(js);
 await ledger.ConnectAsync("SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSU2",

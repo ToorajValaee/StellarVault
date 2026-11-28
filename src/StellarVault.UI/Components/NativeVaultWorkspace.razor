@@ -1106,7 +1106,7 @@ else
         catch (Exception ex)
         {
             _nativeDirectFilePlan = null;
-            _uploadMessage = "Direct file preparation failed; no transaction submitted: " + ex.Message;
+            _uploadMessage = "Direct file preparation failed; no transaction submitted: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -1156,7 +1156,7 @@ else
             _nativeDirectFileCost = null;
             _nativeDirectFileNextId = null;
             _nativeDirectFileNextDraft = null;
-            _uploadMessage = "File review unavailable; nothing new was submitted: " + ex.Message;
+            _uploadMessage = "File review unavailable; nothing new was submitted: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {

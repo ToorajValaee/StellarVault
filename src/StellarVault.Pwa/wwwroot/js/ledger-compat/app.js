@@ -226,6 +226,7 @@ window.stellarVault = (() => {
 
     async function initializeHdRegistry(sessionId, baseReserveStroops, baseFeeStroops,
         safetyBufferStroops = '0') {
+        await window.stellarVaultTransactionRecovery.assertWritable('hd:' + sessionId);
         const session = requireSession(sessionId);
         if (session.mode !== 'hd-v2')
             throw new Error('An unlocked v2 session is required.');

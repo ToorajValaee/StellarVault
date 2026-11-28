@@ -871,7 +871,7 @@ else
             await JS.InvokeVoidAsync("stellarVaultV2Download.save", file.FileName, data);
             _pendingFileStatus = "Local file downloaded. It has not been published on Stellar.";
         }
-        catch (Exception ex) { _pendingFileStatus = "Local file recovery failed: " + ex.Message; }
+        catch (Exception ex) { _pendingFileStatus = "Local file recovery failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { if (data is not null) CryptographicOperations.ZeroMemory(data); }
     }
 
@@ -931,7 +931,7 @@ else
             await LoadPendingAsync();
             _selectedPending = _pendingItems.FirstOrDefault(x => x.Id == selected.Id);
         }
-        catch (Exception ex) { _pendingDeleteError = "Reconciliation unavailable: " + ex.Message; }
+        catch (Exception ex) { _pendingDeleteError = "Reconciliation unavailable: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingDeleting = false; }
     }
 
@@ -951,7 +951,7 @@ else
             _selectedPending = null;
             await LoadPendingAsync();
         }
-        catch (Exception ex) { _pendingDeleteError = "Cannot discard local draft: " + ex.Message; }
+        catch (Exception ex) { _pendingDeleteError = "Cannot discard local draft: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingDeleting = false; }
     }
 
@@ -1033,7 +1033,7 @@ else
             }
             finally { CryptographicOperations.ZeroMemory(revised); }
         }
-        catch (Exception ex) { _pendingDeleteError = "Cannot revise local draft: " + ex.Message; }
+        catch (Exception ex) { _pendingDeleteError = "Cannot revise local draft: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingDeleting = false; }
     }
     private void ClosePending() { if (!_pendingDeleting) { _selectedPending = null; _pendingDeleteError = null; } }
@@ -1166,7 +1166,7 @@ else
             ClearSyncApproval();
             _approvalStatus = null;
         }
-        catch (Exception ex) { _pendingError = "Interrupted submission review failed: " + ex.Message; }
+        catch (Exception ex) { _pendingError = "Interrupted submission review failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingLoading = false; }
     }
 
@@ -1214,7 +1214,7 @@ else
                     CryptographicOperations.ZeroMemory(ready.EncryptedPayload);
             }
         }
-        catch (Exception ex) { _approvalStatus = "Quote rejected: " + ex.Message; }
+        catch (Exception ex) { _approvalStatus = "Quote rejected: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingLoading = false; }
     }
 
@@ -1232,7 +1232,7 @@ else
         catch (Exception ex)
         {
             ClearSyncApproval();
-            _approvalStatus = "Preflight rejected. Start a new review: " + ex.Message;
+            _approvalStatus = "Preflight rejected. Start a new review: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _pendingLoading = false; }
     }
@@ -1293,7 +1293,7 @@ else
         {
             SetSyncReview(await PendingQueue.PrepareReviewAsync(account, Networks.CredentialKey(account)));
         }
-        catch (Exception ex) { _pendingError = "Sync readiness review failed: " + ex.Message; }
+        catch (Exception ex) { _pendingError = "Sync readiness review failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingLoading = false; }
     }
 
@@ -1319,7 +1319,7 @@ else
             ReplacePendingSnapshot(await PendingQueue.ReviewAllAsync(account, network));
             _recoveryInspections = await PendingQueue.InspectOutstandingRecoveriesAsync(account, network);
         }
-        catch (Exception ex) { _pendingError = "Unable to open encrypted device queue: " + ex.Message; }
+        catch (Exception ex) { _pendingError = "Unable to open encrypted device queue: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _pendingLoading = false; }
     }
 
@@ -1474,7 +1474,7 @@ else
         _infoLoading = true;
         _infoError = null;
         try { _accountInfo = await Ledger.InspectAccountInfoAsync(); }
-        catch (Exception ex) { _infoError = "Unable to retrieve account information: " + ex.Message; }
+        catch (Exception ex) { _infoError = "Unable to retrieve account information: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _infoLoading = false; }
     }
     private bool _busy;
@@ -1520,7 +1520,7 @@ else
         }
         catch (Exception ex)
         {
-            _error = "Delete review failed: " + ex.Message;
+            _error = "Delete review failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
             _deleteCandidate = null;
             _deleteEstimate = null;
         }
@@ -1567,7 +1567,7 @@ else
         {
             _deleteCandidate = null;
             _deleteEstimate = null;
-            _error = "Deletion canceled or outcome uncertain: " + ex.Message +
+            _error = "Deletion canceled or outcome uncertain: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex) +
                 " If submission may have started, inspect the ledger before retrying.";
         }
         finally { _busy = false; }

@@ -1,0 +1,14 @@
+<details class="advanced-help">
+    <summary>Need help? Contact support</summary>
+    <p>Email the reference code and what you were doing. Never include your recovery phrase,
+        secret key, vault passphrase, API key or record contents.</p>
+    <a href="@SupportUrl">Email support</a>
+    <p><a href="https://github.com/ToorajValaee/StellarVault/blob/main/docs/USER_ERRORS.md">Error reference guide</a></p>
+</details>
+@code {
+    private string SupportUrl => "mailto:tooraj.valaee@live.com?subject=" +
+        Uri.EscapeDataString("StellarVault support — " + Reference) + "&body=" +
+        Uri.EscapeDataString("Reference: " + Reference + "\nTime (UTC): " + DateTimeOffset.UtcNow.ToString("O") +
+            "\nGuide: https://github.com/ToorajValaee/StellarVault/blob/main/docs/USER_ERRORS.md\n\nWhat I was doing (do not include secrets):\n");
+    [Parameter] public string Reference { get; set; } = "SV-OPERATION";
+}

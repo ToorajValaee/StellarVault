@@ -326,7 +326,7 @@ else
             _estimate = null;
             _directFileNextId = null;
             _directFileNextDraft = null;
-            _status = "File review unavailable; no new transaction was sent: " + ex.Message;
+            _status = "File review unavailable; no new transaction was sent: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -585,7 +585,7 @@ else
         }
         catch (Exception ex)
         {
-            _status = "Local draft could not be saved: " + ex.Message;
+            _status = "Local draft could not be saved: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
 
@@ -646,7 +646,7 @@ else
             }
             await CompleteEditorAsync();
         }
-        catch (Exception ex) { _status = "Ledger commit failed: " + ex.Message; }
+        catch (Exception ex) { _status = "Ledger commit failed: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 

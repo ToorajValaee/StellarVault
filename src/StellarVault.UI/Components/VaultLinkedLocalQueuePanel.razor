@@ -457,7 +457,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Account expansion review unavailable: " + ex.Message;
+            _message = "Account expansion review unavailable: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -542,7 +542,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Historical transaction verification did not release the encrypted queue. Do not retry the transaction: " + ex.Message;
+            _message = "Historical transaction verification did not release the encrypted queue. Do not retry the transaction: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -576,7 +576,7 @@
             _approvePublish = false;
             _message = "Review the fresh account, fee and reserve before approving. No transaction has been sent.";
         }
-        catch (Exception ex) { _message = "Draft publication review unavailable: " + ex.Message; }
+        catch (Exception ex) { _message = "Draft publication review unavailable: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 
@@ -609,7 +609,7 @@
             // accepted transaction. Do not offer retry without new review
             // and verified reconciliation of the queue state.
             _message = "Publication cannot be confirmed. Do not retry an uncertain draft: " +
-                ex.Message;
+                StellarVault.UI.Services.VaultUserErrors.Describe(ex);
             try
             {
                 _drafts = await DraftWorkspace.ListAsync();
@@ -682,7 +682,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Tree file staging failed; inspect encrypted queue before retrying: " + ex.Message;
+            _message = "Tree file staging failed; inspect encrypted queue before retrying: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -726,7 +726,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Unable to verify and download the selected S-key file: " + ex.Message;
+            _message = "Unable to verify and download the selected S-key file: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -787,7 +787,7 @@
         {
             cancellation.Cancel();
             try { await producer; } catch { /* Preserve the export failure. */ }
-            _message = "Verified file export failed or was cancelled: " + ex.Message;
+            _message = "Verified file export failed or was cancelled: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally
         {
@@ -824,7 +824,7 @@
         catch (Exception ex)
         {
             _publishedRecords = [];
-            _message = "Published records could not be loaded: " + ex.Message;
+            _message = "Published records could not be loaded: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -868,7 +868,7 @@
         catch (Exception ex)
         {
             ClearDraftEditor();
-            _message = "Published record cannot be opened for staging: " + ex.Message;
+            _message = "Published record cannot be opened for staging: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -889,7 +889,7 @@
         catch (Exception ex)
         {
             CancelPublishedDeletion();
-            _message = "Cannot prepare the local deletion: " + ex.Message;
+            _message = "Cannot prepare the local deletion: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -916,7 +916,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Deletion staging could not be verified. Refresh before retrying: " + ex.Message;
+            _message = "Deletion staging could not be verified. Refresh before retrying: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -1048,7 +1048,7 @@
         }
         catch (Exception ex)
         {
-            _message = "Local draft save could not be verified; it may already exist. Refresh before repeating: " + ex.Message;
+            _message = "Local draft save could not be verified; it may already exist. Refresh before repeating: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
         finally { _busy = false; }
     }
@@ -1074,7 +1074,7 @@
                 _message += " Screen refresh failed; inspect existing drafts before another change.";
             }
         }
-        catch (Exception ex) { _message = "Draft removal outcome could not be verified. Refresh first: " + ex.Message; }
+        catch (Exception ex) { _message = "Draft removal outcome could not be verified. Refresh first: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex); }
         finally { _busy = false; }
     }
 

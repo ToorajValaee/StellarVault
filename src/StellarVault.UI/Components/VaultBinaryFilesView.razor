@@ -124,7 +124,7 @@
         catch (Exception ex)
         {
             _file = null;
-            _status = "Unable to select file: " + ex.Message;
+            _status = "Unable to select file: " + StellarVault.UI.Services.VaultUserErrors.Describe(ex);
         }
     }
 
