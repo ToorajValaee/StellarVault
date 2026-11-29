@@ -38,7 +38,7 @@ else
         </div>
     </header>
     <main class="sv-adaptive-main" id="main-content">
-        <VaultTransactionRecoveryPanel />
+        @if (!RecoveryInContent) { <VaultTransactionRecoveryPanel /> }
         @ChildContent
         <VaultSupportLink />
     </main>
@@ -47,6 +47,7 @@ else
 
 @code {
     [Parameter] public bool Embedded { get; set; }
+    [Parameter] public bool RecoveryInContent { get; set; }
     [Parameter] public string PlatformName { get; set; } = "WEB";
     [Parameter] public string Subtitle { get; set; } = "ENCRYPTED VAULT";
     [Parameter] public RenderFragment? ChildContent { get; set; }

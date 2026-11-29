@@ -24,7 +24,7 @@
 @inject VaultNetworkSelection Networks
 @inject NavigationManager Nav
 
-<AdaptiveShell PlatformName="WEB PWA" Subtitle="YOUR VAULT">
+<AdaptiveShell PlatformName="WEB PWA" Subtitle="YOUR VAULT" RecoveryInContent="true">
 @if (ActiveMode == VaultWorkspaceMode.Locked)
 {
     <section class="terminal-panel centered-message">
@@ -128,6 +128,7 @@ else
         }
         <main class="sv-pwa-stage" id="sv-pwa-workspace" tabindex="-1" @key="WorkspaceRenderKey">
         <section class="vault-page sv-pwa-vault-page">
+            <VaultTransactionRecoveryPanel />
             <header class="sv-pwa-screen-header">
                 <div>
                     <h1>@(_appView == "records" ? "Vault" : _appView == "drafts" ? "Drafts" : _appView == "settings" ? "Settings" : _appView == "help" ? "Documentation & Help" : "Sync")</h1>

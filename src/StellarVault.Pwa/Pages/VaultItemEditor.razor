@@ -15,7 +15,7 @@
 @inject Microsoft.JSInterop.IJSRuntime JS
 
 <div class="sv-editor-host @(Embedded ? "sv-editor-embedded" : "")">
-<AdaptiveShell PlatformName="WEB PWA" Subtitle="YOUR VAULT" Embedded="@Embedded">
+<AdaptiveShell PlatformName="WEB PWA" Subtitle="YOUR VAULT" Embedded="@Embedded" RecoveryInContent="true">
 @if (!Sessions.IsUnlocked && !Ledger.IsConnected)
 {
     <section class="terminal-panel centered-message"><h1>DATABASE LOCKED</h1><a class="pixel-button primary" href="/">OPEN ACCESS TERMINAL</a></section>
@@ -42,6 +42,7 @@ else
         <header class="page-command-header sv-pwa-editor-heading">
             <div><h1>@(!string.IsNullOrWhiteSpace(RecordId) ? "Edit record" : _kind == "folder" ? "New folder" : _kind == "file" ? "Add file" : "New record")</h1></div>
         </header>
+        @if (!Embedded) { <VaultTransactionRecoveryPanel /> }
         @if (string.IsNullOrWhiteSpace(RecordId))
         {
             <nav class="sv-pwa-editor-modes" aria-label="Choose the type of item">

@@ -6,7 +6,7 @@
 @inject NavigationManager Nav
 @inject Microsoft.JSInterop.IJSRuntime JS
 
-<AdaptiveShell PlatformName="WEB PWA" Subtitle="SET UP YOUR VAULT">
+<AdaptiveShell PlatformName="WEB PWA" Subtitle="SET UP YOUR VAULT" RecoveryInContent="true">
 @if (ActiveMode == VaultWorkspaceMode.ConflictingSessions)
 {
     <section class="terminal-panel centered-message" role="alert">
@@ -44,6 +44,7 @@ else
         <header class="page-command-header">
             <div><h1>Set up your vault</h1></div>
         </header>
+        <VaultTransactionRecoveryPanel />
         <div class="terminal-panel credential-form">
             @if (_checking) { <p role="status" aria-live="polite"><span class="sv-loading-spinner" aria-hidden="true"></span> @(SecretLedger.IsConnected ? "CHECKING SECRET KEY ACCOUNT AND FUNDING..." : "CHECKING ROOT REGISTRY AND FUNDING...")</p> }
             else if (SecretLedger.IsConnected)
