@@ -6,26 +6,31 @@
 
 @if (Hd.IsConnected != Linked.IsConnected)
 {
-    <section class="terminal-panel" aria-label="Transaction recovery journal">
+    <section class="sv-recovery" aria-label="Transaction recovery journal">
         <details open="@(_status?.Consent != true || _status?.PendingHash is not null)">
-            <summary>Transaction recovery · @(_status?.PendingHash is not null ? "recovery required" : _status?.Consent == true ? "writes allowed" : "read-only")</summary>
-            <p>Before a write, retain encrypted signed-transaction recovery metadata on this device.
-                Your mnemonic, S-key and plaintext records are never saved in this journal.
-                Consent lasts until you lock this session. Removing browser data loses recovery metadata;
-                never retry an uncertain submission after clearing storage.</p>
+            <summary class="sv-recovery-heading">
+                <span class="sv-recovery-title">Transaction recovery</span>
+                <span class="sv-recovery-badge">@(_status?.PendingHash is not null ? "Recovery required" : _status?.Consent == true ? "Enabled for this session" : "Read-only")</span>
+                <span class="sv-recovery-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="sv-recovery-body">
+            <p class="sv-recovery-description">Allow an encrypted recovery journal on this device before making changes on the network.
+                It never saves your recovery phrase, secret key or unencrypted records. Permission ends when you lock your vault.</p>
             @if (_status is not null)
             {
-                <p>Account: @_status.RootAccountId</p>
-                <label><input type="checkbox" checked="@_status.Consent" disabled="@_busy"
-                              @onchange="ChangeConsentAsync" /> Allow encrypted transaction-recovery metadata for this session</label>
+                <div class="sv-recovery-account"><span>Connected account</span><code>@_status.RootAccountId</code></div>
+                <label class="sv-recovery-consent"><input type="checkbox" checked="@_status.Consent" disabled="@_busy"
+                              @onchange="ChangeConsentAsync" /><span><strong>Allow encrypted recovery metadata</strong><small>For this session only. Each paid transaction still needs your separate approval.</small></span></label>
                 @if (_status.PendingHash is not null)
                 {
-                    <p role="alert">Unresolved signed transaction: @_status.PendingHash. Writes remain blocked.</p>
-                    <button type="button" class="pixel-button" disabled="@_busy" @onclick="VerifyAsync">Inspect recorded transaction — no retry</button>
+                    <div class="sv-recovery-warning" role="alert"><strong>A transaction needs review</strong><p>Writes remain blocked. Inspect the recorded transaction before continuing.</p><code>@_status.PendingHash</code></div>
+                    <button type="button" class="sv-recovery-button" disabled="@_busy" @onclick="VerifyAsync">Inspect recorded transaction — no retry</button>
                 }
             }
-            <button type="button" class="pixel-button compact" disabled="@_busy" @onclick="RefreshAsync">Refresh recovery state</button>
-            @if (_message is not null) { <p role="status">@_message</p> }
+            <p class="sv-recovery-note">Keep this browser’s data. Clearing it removes recovery metadata; never retry an uncertain transaction after clearing storage.</p>
+            <div class="sv-recovery-actions"><button type="button" class="sv-recovery-button" disabled="@_busy" @onclick="RefreshAsync">@(_busy ? "Checking recovery…" : "Refresh recovery state")</button></div>
+            @if (_message is not null) { <p class="sv-recovery-warning" role="status">@_message</p> }
+            </div>
         </details>
     </section>
 }
