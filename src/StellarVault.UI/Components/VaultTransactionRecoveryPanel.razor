@@ -7,7 +7,7 @@
 @if (Hd.IsConnected != Linked.IsConnected)
 {
     <section class="terminal-panel" aria-label="Transaction recovery journal">
-        <details>
+        <details open="@(_status?.Consent != true || _status?.PendingHash is not null)">
             <summary>Transaction recovery · @(_status?.PendingHash is not null ? "recovery required" : _status?.Consent == true ? "writes allowed" : "read-only")</summary>
             <p>Before a write, retain encrypted signed-transaction recovery metadata on this device.
                 Your mnemonic, S-key and plaintext records are never saved in this journal.

@@ -111,7 +111,7 @@ else
             @if (!string.IsNullOrEmpty(_error))
             {
                 <div class="terminal-alert warning" role="alert"><strong>SETUP STATUS</strong><span>@_error</span></div>
-                <VaultSupportLink Reference="SV-SETUP-001" />
+                <VaultSupportLink Reference="@_setupErrorCode" />
             }
         </div>
     </section>
@@ -166,6 +166,7 @@ else
 
     private bool _confirmed, _busy, _checking = true, _ready;
     private string? _error;
+    private string _setupErrorCode = "SV-SETUP-CHECK";
     private string _loadingMessage = "PROCESSING...";
 
     protected override async Task OnInitializedAsync()
@@ -224,6 +225,8 @@ else
         _busy = true;
         _loadingMessage = "INITIALIZING STELLAR REGISTRY...";
         _error = null;
+        _setupErrorCode = "SV-SETUP-CHECK";
+        var submissionAttempted = false;
         try
         {
             // Never blindly retry after ambiguous submission. The connected
@@ -235,18 +238,27 @@ else
                 if (!recovery.Consent || recovery.PendingHash is not null)
                 {
                     _confirmed = false;
+                    _setupErrorCode = recovery.PendingHash is not null ? "SV-SETUP-PENDING" : "SV-SETUP-CONSENT";
                     _error = recovery.PendingHash is not null
-                        ? "An earlier transaction needs verification. Open Transaction recovery above and inspect it before continuing. No setup transaction was sent by this action. Reference: SV-SETUP-001."
-                        : "Open Transaction recovery above and allow encrypted recovery metadata before setup. Then review the setup cost again. No setup transaction was sent. Reference: SV-SETUP-001.";
+                        ? "An earlier transaction needs verification. Open Transaction recovery above and inspect it before continuing. No setup transaction was sent by this action. Reference: SV-SETUP-PENDING."
+                        : "First allow encrypted recovery metadata in the Transaction recovery panel above. Then check the transaction approval and initialize. No setup transaction was sent. Reference: SV-SETUP-CONSENT.";
                     return;
                 }
+                submissionAttempted = true;
                 await Ledger.InitializeRegistryAsync();
             }
             _ready = await Ledger.HasRegistryAsync();
             if (!_ready) throw new InvalidOperationException("Registry not visible after transaction.");
             // Keep success visible; the user continues to /vault without re-unlocking.
         }
-        catch (Exception) { _confirmed = false; _error = "We could not verify vault setup. A transaction may already have been submitted. Do not initialize again yet. Refresh the ledger check and inspect Transaction recovery above. Reference: SV-SETUP-001."; }
+        catch (Exception)
+        {
+            _confirmed = false;
+            _setupErrorCode = submissionAttempted ? "SV-SETUP-001" : "SV-SETUP-CHECK";
+            _error = submissionAttempted
+                ? "We could not verify vault setup. A transaction may already have been submitted. Do not initialize again yet. Refresh the ledger check and inspect Transaction recovery above. Reference: SV-SETUP-001."
+                : "We could not check the account, network or recovery storage. No setup transaction was attempted by this action. Check your connection and refresh the setup check. Reference: SV-SETUP-CHECK.";
+        }
         finally { _busy = false; }
     }
     private sealed record SetupRecoveryStatus(bool Consent, string? PendingHash);
